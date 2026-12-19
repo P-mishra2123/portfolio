@@ -44,7 +44,7 @@ const PROJECTS: ProjectData[] = [
       { value: '50%', label: 'Less Manual Effort' },
       { value: '35%', label: 'Faster CI Validation' },
     ],
-    heroImage: '/images/project-ews.jpg',
+    heroImage: `${import.meta.env.BASE_URL}images/project-ews.jpg`,
     buttonLabel: 'Discuss Case',
     accent: {
       primary: '#B600A8',
@@ -70,7 +70,7 @@ const PROJECTS: ProjectData[] = [
       { value: '+39%', label: 'RDI Improvement (23r5)' },
       { value: '+29%', label: 'Quality Increase' },
     ],
-    heroImage: '/images/project-mobile.jpg',
+    heroImage: `${import.meta.env.BASE_URL}images/project-mobile.jpg`,
     buttonLabel: 'Discuss Case',
     accent: {
       primary: '#BE4C00',
@@ -96,7 +96,7 @@ const PROJECTS: ProjectData[] = [
       { value: 'Data', label: 'Driven Design' },
       { value: 'CI/CD', label: 'Ready & Public' },
     ],
-    heroImage: '/images/project-api.jpg',
+    heroImage: `${import.meta.env.BASE_URL}images/project-api.jpg`,
     buttonLabel: 'View GitHub',
     href: PROFILE.apiRepo,
     external: true,

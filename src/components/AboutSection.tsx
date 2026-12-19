@@ -23,7 +23,7 @@ interface ScatteredObject {
 
 const PERSONAL_OBJECTS: ScatteredObject[] = [
   {
-    src: '/images/about-bug.png',
+    src: `${import.meta.env.BASE_URL}images/about-bug.png`,
     alt: '3D magnifying glass inspecting a glowing robotic bug',
     posClass:
       'top-[8%] left-[2%] sm:left-[3%] md:left-[3.5%] w-[125px] sm:w-[175px] md:w-[215px] lg:w-[245px]',
@@ -34,7 +34,7 @@ const PERSONAL_OBJECTS: ScatteredObject[] = [
     rotateRange: [-11, 12],
   },
   {
-    src: '/images/about-coffee.png',
+    src: `${import.meta.env.BASE_URL}images/about-coffee.png`,
     alt: '3D obsidian developer coffee mug with glowing steam',
     posClass:
       'top-[68%] left-[4%] sm:left-[7%] md:left-[9%] w-[115px] sm:w-[155px] md:w-[190px] lg:w-[215px]',
@@ -45,7 +45,7 @@ const PERSONAL_OBJECTS: ScatteredObject[] = [
     rotateRange: [9, -10],
   },
   {
-    src: '/images/about-automation.png',
+    src: `${import.meta.env.BASE_URL}images/about-automation.png`,
     alt: '3D coding laptop with robot hand automating tests',
     posClass:
       'top-[18%] right-[3%] sm:right-[6%] md:right-[8%] w-[130px] sm:w-[180px] md:w-[225px] lg:w-[255px]',
@@ -56,7 +56,7 @@ const PERSONAL_OBJECTS: ScatteredObject[] = [
     rotateRange: [8, -11],
   },
   {
-    src: '/images/about-code.png',
+    src: `${import.meta.env.BASE_URL}images/about-code.png`,
     alt: '3D beveled code brackets icon',
     posClass:
       'top-[74%] right-[2%] sm:right-[3%] md:right-[3.5%] w-[120px] sm:w-[165px] md:w-[205px] lg:w-[235px]',

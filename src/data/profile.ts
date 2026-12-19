@@ -16,7 +16,7 @@ export const PROFILE = {
   apiRepo: 'https://github.com/P-mishra2123/api-automation-framework',
   apiRepoDisplay: 'github.com/P-mishra2123/api-automation-framework',
   /** Drop your portrait photo into /public/images/ and set this path, e.g. '/images/prajwal-portrait.png' */
-  portraitUrl: '/images/prajwal-portrait.jpg' as string | null,
+  portraitUrl: `${import.meta.env.BASE_URL}images/prajwal-portrait.jpg` as string | null,
 };
 
 export const ABOUT_TEXT =

@@ -4,7 +4,7 @@ import type { MotionValue } from 'framer-motion';
 const FRAME_COUNT = 64;
 
 const getFrameUrl = (idx: number) =>
-  `/images/hero-frames/frame_${String(idx).padStart(2, '0')}.webp`;
+  `${import.meta.env.BASE_URL}images/hero-frames/frame_${String(idx).padStart(2, '0')}.webp`;
 
 interface HeroFrameSequenceProps {
   progress: MotionValue<number>;
