@@ -53,22 +53,21 @@ export const HeroFrameSequence: React.FC<HeroFrameSequenceProps> = ({
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
 
-      // Keep portrait crisply scaled (avoid over-stretching beyond native detail)
-      // and vertically centered right inside the prime visible band between
-      // the top heading (~19vh) and bottom dock (~83vh).
-      const aspect = 540 / 960;
-      const dh = Math.min(height * 0.78, 720);
+      // Full-color 1080p-derived 640x830 frames rendered supersampled (~1.2x-1.5x)
+      // inside a wide dark landscape stage, centered cleanly between heading & dock.
+      const aspect = 640 / 830;
+      let dh = Math.min(height * 0.66, 610);
       let dw = dh * aspect;
-      if (width < dw * 1.02) {
-        dw = width * 0.96;
+      if (dw > width * 0.88) {
+        dw = width * 0.88;
+        dh = dw / aspect;
       }
-      const finalDh = dw / aspect;
       const dx = (width - dw) / 2;
-      // Nudge down slightly so eyes, glasses & hands sit squarely in open view
-      const dy = (height - finalDh) / 2 + height * 0.045;
-      drawRect = { dx, dy, dw, dh: finalDh };
+      // Dead-center inside the open visible window below heading & above dock
+      const dy = (height - dh) / 2 + height * 0.035;
+      drawRect = { dx, dy, dw, dh };
 
-      // Pre-render smooth studio radial/linear feather into #0C0C0C
+      // Smooth blended edge feathering into #0C0C0C on all four sides
       vignetteCanvas.width = Math.floor(width * dpr);
       vignetteCanvas.height = Math.floor(height * dpr);
       const vctx = vignetteCanvas.getContext('2d');
@@ -76,32 +75,33 @@ export const HeroFrameSequence: React.FC<HeroFrameSequenceProps> = ({
         vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         vctx.clearRect(0, 0, width, height);
 
-        const fadeX = Math.min(dw * 0.42, 190);
+        const fadeX = Math.min(dw * 0.26, 120);
         const leftGrad = vctx.createLinearGradient(dx, 0, dx + fadeX, 0);
         leftGrad.addColorStop(0, '#0C0C0C');
-        leftGrad.addColorStop(0.45, 'rgba(12, 12, 12, 0.55)');
+        leftGrad.addColorStop(0.5, 'rgba(12, 12, 12, 0.45)');
         leftGrad.addColorStop(1, 'rgba(12, 12, 12, 0)');
         vctx.fillStyle = leftGrad;
         vctx.fillRect(0, 0, dx + fadeX + 2, height);
 
         const rightGrad = vctx.createLinearGradient(dx + dw - fadeX, 0, dx + dw, 0);
         rightGrad.addColorStop(0, 'rgba(12, 12, 12, 0)');
-        rightGrad.addColorStop(0.55, 'rgba(12, 12, 12, 0.55)');
+        rightGrad.addColorStop(0.5, 'rgba(12, 12, 12, 0.45)');
         rightGrad.addColorStop(1, '#0C0C0C');
         vctx.fillStyle = rightGrad;
         vctx.fillRect(dx + dw - fadeX - 2, 0, width - (dx + dw - fadeX) + 2, height);
 
-        const topGrad = vctx.createLinearGradient(0, dy, 0, dy + finalDh * 0.24);
+        const topFade = dh * 0.16;
+        const topGrad = vctx.createLinearGradient(0, dy, 0, dy + topFade);
         topGrad.addColorStop(0, '#0C0C0C');
-        topGrad.addColorStop(0.5, 'rgba(12, 12, 12, 0.45)');
+        topGrad.addColorStop(0.5, 'rgba(12, 12, 12, 0.42)');
         topGrad.addColorStop(1, 'rgba(12, 12, 12, 0)');
         vctx.fillStyle = topGrad;
-        vctx.fillRect(0, 0, width, dy + finalDh * 0.24 + 2);
+        vctx.fillRect(0, 0, width, dy + topFade + 2);
 
-        const botStart = dy + finalDh * 0.62;
-        const botGrad = vctx.createLinearGradient(0, botStart, 0, dy + finalDh);
+        const botStart = dy + dh * 0.72;
+        const botGrad = vctx.createLinearGradient(0, botStart, 0, dy + dh);
         botGrad.addColorStop(0, 'rgba(12, 12, 12, 0)');
-        botGrad.addColorStop(0.55, 'rgba(12, 12, 12, 0.52)');
+        botGrad.addColorStop(0.5, 'rgba(12, 12, 12, 0.5)');
         botGrad.addColorStop(1, '#0C0C0C');
         vctx.fillStyle = botGrad;
         vctx.fillRect(0, botStart, width, height - botStart + 2);
@@ -197,25 +197,17 @@ export const HeroFrameSequence: React.FC<HeroFrameSequenceProps> = ({
       aria-hidden="true"
       className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden bg-[#0C0C0C]"
     >
-      {/* Subtle studio backlight halo behind portrait */}
+      {/* Subtle backlight glow framing the compact sharp center visual */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 34% 44% at 50% 52%, rgba(187, 204, 215, 0.12) 0%, rgba(118, 33, 176, 0.08) 45%, transparent 78%)',
+            'radial-gradient(ellipse 32% 30% at 50% 53%, rgba(187, 204, 215, 0.14) 0%, rgba(118, 33, 176, 0.1) 46%, transparent 78%)',
         }}
       />
       <canvas
         ref={canvasRef}
-        className="relative z-10 block w-full h-full opacity-[0.82] contrast-[1.08] brightness-[1.03]"
-      />
-      {/* Softer enveloping vignette melting portrait deeply into #0C0C0C */}
-      <div
-        className="absolute inset-0 z-20"
-        style={{
-          background:
-            'radial-gradient(ellipse 46% 54% at 50% 52%, transparent 20%, rgba(12, 12, 12, 0.56) 62%, #0C0C0C 92%)',
-        }}
+        className="relative z-10 block w-full h-full opacity-100"
       />
     </div>
   );
