@@ -1,0 +1,232 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  background-color: #0c0c0c;
+  font-family: 'Kanit', sans-serif;
+  scroll-behavior: smooth;
+  color: #d7e2ea;
+}
+
+.hero-heading {
+  background: linear-gradient(180deg, #646973 0%, #bbccd7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.expertise-number {
+  color: #0c0c0c;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.32s ease,
+    color 0.25s ease;
+}
+
+.group:hover .expertise-number {
+  background: linear-gradient(123deg, #18011f 0%, #b600a8 38%, #7621b0 72%, #be4c00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 10px 20px rgba(182, 0, 168, 0.25));
+  transform: scale(1.12) translateY(-4px);
+}
+
+.expertise-title {
+  color: #0c0c0c;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.28s ease;
+}
+
+.group:hover .expertise-title {
+  color: #7621b0;
+  transform: translateX(8px);
+}
+
+/* Marquee card SVG micro-animations */
+@keyframes mq-dash-flow {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+@keyframes mq-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes mq-pulse-soft {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes mq-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.82) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.14) rotate(12deg);
+  }
+}
+
+@keyframes mq-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0.12;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes mq-spin-slow {
+  from {
+    transform: rotate(-90deg);
+  }
+  to {
+    transform: rotate(270deg);
+  }
+}
+
+@keyframes mq-needle {
+  0%,
+  100% {
+    transform: rotate(-28deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+
+@keyframes mq-bar-breathe {
+  0%,
+  100% {
+    opacity: 0.16;
+  }
+  50% {
+    opacity: 0.48;
+  }
+}
+
+@keyframes mq-ecg-draw {
+  0% {
+    stroke-dashoffset: 160;
+    opacity: 0.4;
+  }
+  45% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  80% {
+    stroke-dashoffset: 0;
+    opacity: 0.85;
+  }
+  100% {
+    stroke-dashoffset: -160;
+    opacity: 0.4;
+  }
+}
+
+@keyframes mq-wave-shift {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(-14px);
+  }
+}
+
+.mq-dash-flow {
+  animation: mq-dash-flow 1.8s linear infinite;
+}
+
+.mq-float {
+  animation: mq-float 4.5s ease-in-out infinite;
+}
+
+.mq-float-slow {
+  animation: mq-float 6s ease-in-out infinite;
+}
+
+.mq-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mq-pulse-soft 2.6s ease-in-out infinite;
+}
+
+.mq-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mq-twinkle 2.8s ease-in-out infinite;
+}
+
+.mq-blink {
+  animation: mq-blink 1.2s steps(1, end) infinite;
+}
+
+.mq-spin-slow {
+  transform-origin: 322px 112px;
+  animation: mq-spin-slow 18s linear infinite;
+}
+
+.mq-needle {
+  transform-origin: 314px 168px;
+  animation: mq-needle 3.8s ease-in-out infinite;
+}
+
+.mq-bar {
+  animation: mq-bar-breathe 2.6s ease-in-out infinite;
+}
+
+.mq-ecg {
+  stroke-dasharray: 140;
+  animation: mq-ecg-draw 3.4s ease-in-out infinite;
+}
+
+.mq-wave {
+  animation: mq-wave-shift 3.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mq-dash-flow,
+  .mq-float,
+  .mq-float-slow,
+  .mq-pulse,
+  .mq-twinkle,
+  .mq-blink,
+  .mq-spin-slow,
+  .mq-needle,
+  .mq-bar,
+  .mq-ecg,
+  .mq-wave {
+    animation: none;
+  }
+}
