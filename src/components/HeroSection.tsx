@@ -39,7 +39,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
 
         {/* Top area: Navbar + Massive Heading */}
         <div className="relative z-20 flex flex-col w-full flex-shrink-0">
-          <FadeIn delay={0} y={-20} as="nav" className="w-full px-6 md:px-10 pt-5 md:pt-7">
+          <FadeIn delay={0} y={-20} as="nav" className="w-full px-4 sm:px-6 md:px-10 pt-5 md:pt-7">
             <div className="flex items-center justify-between w-full">
               {NAV_LINKS.map((link) => (
                 <a
@@ -53,7 +53,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
                         }
                       : undefined
                   }
-                  className="text-[#D7E2EA] font-medium uppercase tracking-wider text-sm md:text-lg lg:text-[1.4rem] transition-opacity duration-200 hover:opacity-70 drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]"
+                  className="text-[#D7E2EA] font-medium uppercase tracking-wider text-xs sm:text-sm md:text-lg lg:text-[1.4rem] transition-opacity duration-200 hover:opacity-70 drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]"
                 >
                   {link.label}
                 </a>
@@ -71,7 +71,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
         </div>
 
         {/* Bottom dock: Tagline · 3D interactive role capsule · Contact Me */}
-        <div className="relative z-20 flex-shrink-0 flex flex-col gap-5 lg:gap-0 px-6 md:px-10 pb-6 sm:pb-7 md:pb-9">
+        <div className="relative z-20 flex-shrink-0 flex flex-col gap-3.5 sm:gap-5 lg:gap-0 px-4 sm:px-6 md:px-10 pb-5 sm:pb-7 md:pb-9">
           {/* Mobile/tablet: standalone capsule row clearly above bottom bar */}
           <div className="flex justify-center lg:hidden">
             <FadeIn delay={0.55} y={20} className="w-full flex justify-center">
@@ -79,11 +79,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
             </FadeIn>
           </div>
 
-          <div className="flex items-end lg:items-center justify-between gap-4 w-full">
+          <div className="flex items-end lg:items-center justify-between gap-3 sm:gap-4 w-full">
             <FadeIn delay={0.35} y={20} className="flex-shrink-0">
               <p
-                className="text-[#D7E2EA] font-light uppercase tracking-wide leading-snug max-w-[180px] sm:max-w-[240px] lg:max-w-[250px] xl:max-w-[290px] drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]"
-                style={{ fontSize: 'clamp(0.75rem, 1.15vw, 1.25rem)' }}
+                className="text-[#D7E2EA] font-light uppercase tracking-wide leading-snug max-w-[155px] sm:max-w-[240px] lg:max-w-[250px] xl:max-w-[290px] drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]"
+                style={{ fontSize: 'clamp(0.7rem, 1.15vw, 1.25rem)' }}
               >
                 {PROFILE.tagline}
               </p>

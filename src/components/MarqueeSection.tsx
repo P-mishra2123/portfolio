@@ -183,7 +183,7 @@ const Tile: React.FC<{ card: MarqueeCard }> = ({ card }) => {
   const Icon = card.icon;
   return (
     <div
-      className="group relative w-[420px] h-[270px] flex-shrink-0 rounded-2xl border border-[#D7E2EA]/15 bg-[#121215] p-7 flex flex-col justify-between overflow-hidden select-none transition-colors duration-300 hover:border-[#D7E2EA]/35"
+      className="group relative w-[290px] sm:w-[360px] md:w-[420px] h-[210px] sm:h-[245px] md:h-[270px] flex-shrink-0 rounded-2xl border border-[#D7E2EA]/15 bg-[#121215] p-5 sm:p-6 md:p-7 flex flex-col justify-between overflow-hidden select-none transition-colors duration-300 hover:border-[#D7E2EA]/35"
       style={{
         backgroundImage: `radial-gradient(circle at 88% 18%, ${card.accent}, transparent 60%)`,
       }}
@@ -206,19 +206,19 @@ const Tile: React.FC<{ card: MarqueeCard }> = ({ card }) => {
       />
 
       <div className="relative z-10 flex items-center justify-between">
-        <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#D7E2EA]/75">
+        <span className="text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.2em] sm:tracking-[0.22em] text-[#D7E2EA]/75">
           {card.label}
         </span>
-        <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D7E2EA]/20 bg-[#0C0C0C]/60 backdrop-blur-sm text-[#D7E2EA] transition-transform duration-300 group-hover:scale-110">
-          <Icon className="h-4 w-4" />
+        <span className="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[#D7E2EA]/20 bg-[#0C0C0C]/60 backdrop-blur-sm text-[#D7E2EA] transition-transform duration-300 group-hover:scale-110">
+          <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
         </span>
       </div>
 
       <div className="relative z-10">
-        <div className="hero-heading font-black uppercase tracking-tight leading-none text-5xl mb-3">
+        <div className="hero-heading font-black uppercase tracking-tight leading-none text-3xl sm:text-4xl md:text-5xl mb-2 sm:mb-3">
           {card.headline}
         </div>
-        <p className="text-sm font-light leading-relaxed text-[#D7E2EA]/80 max-w-[330px]">
+        <p className="text-xs sm:text-sm font-light leading-relaxed text-[#D7E2EA]/80 max-w-[330px]">
           {card.sub}
         </p>
       </div>

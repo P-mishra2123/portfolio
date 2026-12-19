@@ -246,7 +246,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
             exit={{ opacity: 0, y: 6 }}
             transition={{ duration: 0.3, delay: 0.12 }}
             onClick={onClose}
-            className="text-[11px] font-light tracking-wide text-[#D7E2EA]/55 hover:text-[#D7E2EA]/85 transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="text-[11px] font-light tracking-wide text-[#D7E2EA]/55 hover:text-[#D7E2EA]/85 transition-colors flex flex-wrap items-center justify-center text-center gap-1.5 cursor-pointer px-4"
           >
             <span>You can skip this step for a min, I don&rsquo;t mind</span>
             <CoffeeHeartIcon className="w-7 h-7 -my-1.5" />

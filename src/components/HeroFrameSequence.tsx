@@ -53,18 +53,19 @@ export const HeroFrameSequence: React.FC<HeroFrameSequenceProps> = ({
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
 
-      // Full-color 1080p-derived 640x830 frames rendered supersampled (~1.2x-1.5x)
-      // inside a wide dark landscape stage, centered cleanly between heading & dock.
       const aspect = 640 / 830;
-      let dh = Math.min(height * 0.66, 610);
+      const isMobile = width < 640;
+      let dh = isMobile ? Math.min(height * 0.44, 420) : Math.min(height * 0.66, 610);
       let dw = dh * aspect;
       if (dw > width * 0.88) {
         dw = width * 0.88;
         dh = dw / aspect;
       }
       const dx = (width - dw) / 2;
-      // Dead-center inside the open visible window below heading & above dock
-      const dy = (height - dh) / 2 + height * 0.035;
+      // On mobile, lift slightly so portrait sits cleanly above the capsule & bottom bar
+      const dy = isMobile
+        ? (height - dh) * 0.36
+        : (height - dh) / 2 + height * 0.035;
       drawRect = { dx, dy, dw, dh };
 
       // Smooth blended edge feathering into #0C0C0C on all four sides

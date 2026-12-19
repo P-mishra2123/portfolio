@@ -26,7 +26,7 @@ const PERSONAL_OBJECTS: ScatteredObject[] = [
     src: `${import.meta.env.BASE_URL}images/about-bug.png`,
     alt: '3D magnifying glass inspecting a glowing robotic bug',
     posClass:
-      'top-[8%] left-[2%] sm:left-[3%] md:left-[3.5%] w-[125px] sm:w-[175px] md:w-[215px] lg:w-[245px]',
+      'top-[3%] sm:top-[8%] left-[3%] md:left-[3.5%] w-[84px] sm:w-[175px] md:w-[215px] lg:w-[245px] opacity-55 sm:opacity-100',
     glow: 'rgba(182, 0, 168, 0.24)',
     // Travels from upper-left down toward lower-left
     xRange: [-10, 46],
@@ -37,7 +37,7 @@ const PERSONAL_OBJECTS: ScatteredObject[] = [
     src: `${import.meta.env.BASE_URL}images/about-coffee.png`,
     alt: '3D obsidian developer coffee mug with glowing steam',
     posClass:
-      'top-[68%] left-[4%] sm:left-[7%] md:left-[9%] w-[115px] sm:w-[155px] md:w-[190px] lg:w-[215px]',
+      'bottom-[3%] sm:bottom-auto sm:top-[68%] left-[4%] sm:left-[7%] md:left-[9%] w-[78px] sm:w-[155px] md:w-[190px] lg:w-[215px] opacity-55 sm:opacity-100',
     glow: 'rgba(190, 76, 0, 0.2)',
     // Travels from lower-left up toward upper-left
     xRange: [28, -42],
@@ -48,7 +48,7 @@ const PERSONAL_OBJECTS: ScatteredObject[] = [
     src: `${import.meta.env.BASE_URL}images/about-automation.png`,
     alt: '3D coding laptop with robot hand automating tests',
     posClass:
-      'top-[18%] right-[3%] sm:right-[6%] md:right-[8%] w-[130px] sm:w-[180px] md:w-[225px] lg:w-[255px]',
+      'top-[3%] sm:top-[18%] right-[3%] sm:right-[6%] md:right-[8%] w-[88px] sm:w-[180px] md:w-[225px] lg:w-[255px] opacity-55 sm:opacity-100',
     glow: 'rgba(118, 33, 176, 0.28)',
     // Travels from upper-right down toward lower-right
     xRange: [-24, 38],
@@ -59,7 +59,7 @@ const PERSONAL_OBJECTS: ScatteredObject[] = [
     src: `${import.meta.env.BASE_URL}images/about-code.png`,
     alt: '3D beveled code brackets icon',
     posClass:
-      'top-[74%] right-[2%] sm:right-[3%] md:right-[3.5%] w-[120px] sm:w-[165px] md:w-[205px] lg:w-[235px]',
+      'bottom-[3%] sm:bottom-auto sm:top-[74%] right-[3%] md:right-[3.5%] w-[82px] sm:w-[165px] md:w-[205px] lg:w-[235px] opacity-55 sm:opacity-100',
     glow: 'rgba(187, 204, 215, 0.22)',
     // Travels from lower-right up toward upper-right
     xRange: [18, -50],
@@ -122,7 +122,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onContactClick }) =>
     <section
       ref={sectionRef}
       id="about"
-      className="relative min-h-screen w-full bg-[#0C0C0C] flex flex-col items-center justify-center px-5 sm:px-8 md:px-10 py-20 overflow-hidden"
+      className="relative min-h-screen w-full bg-[#0C0C0C] flex flex-col items-center justify-center px-5 sm:px-8 md:px-10 py-28 sm:py-24 overflow-hidden"
     >
       {/* Asymmetrically scattered 3D icons that trade places on scroll (no auto-floating) */}
       {PERSONAL_OBJECTS.map((obj) => (

@@ -134,7 +134,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   const { accent } = project;
 
   return (
-    <div className="h-[88vh] flex items-start justify-center sticky top-20 md:top-28">
+    <div className="mb-8 last:mb-0 sm:mb-0 sm:h-[88vh] flex items-start justify-center sm:sticky sm:top-20 md:top-28">
       <motion.article
         style={{
           scale,
@@ -144,7 +144,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           boxShadow: `0 28px 80px -24px ${accent.glow}, 0 18px 40px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.22)`,
           backgroundImage: `radial-gradient(circle at 12% 8%, ${accent.tint}, transparent 42%), radial-gradient(circle at 88% 92%, ${accent.tint}, transparent 46%)`,
         }}
-        className="group relative w-full max-w-6xl rounded-[36px] sm:rounded-[48px] md:rounded-[56px] border-2 bg-[#0F0F13] p-4 sm:p-6 md:p-8 overflow-hidden transition-shadow duration-500"
+        className="group relative w-full max-w-6xl rounded-[28px] sm:rounded-[48px] md:rounded-[56px] border-2 bg-[#0F0F13] p-4 sm:p-6 md:p-8 overflow-hidden transition-shadow duration-500"
       >
         {/* Top luminous hairline highlight */}
         <span
@@ -205,7 +205,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
               href={project.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border-2 px-7 py-2.5 sm:px-9 sm:py-3.5 text-xs sm:text-sm font-medium uppercase tracking-widest text-white transition-all duration-300 hover:scale-[1.04] active:scale-[0.98] whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded-full border-2 w-full sm:w-auto px-6 py-2.5 sm:px-9 sm:py-3.5 text-xs sm:text-sm font-medium uppercase tracking-widest text-white transition-all duration-300 hover:scale-[1.04] active:scale-[0.98] whitespace-nowrap cursor-pointer"
               style={{
                 borderColor: accent.primary,
                 background: `linear-gradient(135deg, ${accent.tint}, rgba(12,12,15,0.6))`,
@@ -219,7 +219,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
             <button
               type="button"
               onClick={onContactClick}
-              className="inline-flex items-center gap-2 rounded-full border-2 px-7 py-2.5 sm:px-9 sm:py-3.5 text-xs sm:text-sm font-medium uppercase tracking-widest text-white transition-all duration-300 hover:scale-[1.04] active:scale-[0.98] whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded-full border-2 w-full sm:w-auto px-6 py-2.5 sm:px-9 sm:py-3.5 text-xs sm:text-sm font-medium uppercase tracking-widest text-white transition-all duration-300 hover:scale-[1.04] active:scale-[0.98] whitespace-nowrap cursor-pointer"
               style={{
                 borderColor: accent.primary,
                 background: `linear-gradient(135deg, ${accent.tint}, rgba(12,12,15,0.6))`,
@@ -313,7 +313,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
 
           {/* Right column: Bespoke dark-mode 3D render with luminous rim & caption pill */}
           <div
-            className="group/visual w-full sm:w-[58%] relative min-h-[230px] sm:min-h-0 overflow-hidden rounded-[28px] sm:rounded-[38px] md:rounded-[44px] bg-[#121215]"
+            className="group/visual w-full sm:w-[58%] relative min-h-[190px] sm:min-h-0 overflow-hidden rounded-[24px] sm:rounded-[38px] md:rounded-[44px] bg-[#121215]"
             style={{
               border: `1px solid ${accent.border}`,
               boxShadow: `inset 0 0 40px ${accent.tint}, 0 18px 40px -18px ${accent.glow}`,
@@ -323,7 +323,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
               src={project.heroImage}
               alt={`${project.name} 3D visual`}
               loading="lazy"
-              className="w-full h-[230px] sm:h-full sm:absolute sm:inset-0 object-cover block transition-transform duration-700 ease-out group-hover/visual:scale-[1.05] brightness-110 contrast-[1.06]"
+              className="w-full h-[190px] sm:h-full sm:absolute sm:inset-0 object-cover block transition-transform duration-700 ease-out group-hover/visual:scale-[1.05] brightness-110 contrast-[1.06]"
               draggable={false}
             />
             {/* Soft dark bottom scrim for visual polish & floating tag */}

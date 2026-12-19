@@ -77,7 +77,7 @@ export const ServicesSection: React.FC = () => {
           {ITEMS.map((item, i) => (
             <FadeIn key={item.number} delay={i * 0.08} y={30}>
               <div
-                className="group relative flex items-start sm:items-center gap-6 sm:gap-10 md:gap-16 py-8 sm:py-10 md:py-12 px-2 sm:px-6 -mx-2 sm:-mx-6 rounded-2xl transition-all duration-300 cursor-default hover:bg-gradient-to-r hover:from-[#B600A8]/[0.05] hover:via-[#7621B0]/[0.03] hover:to-transparent"
+                className="group relative flex items-start sm:items-center gap-4 sm:gap-10 md:gap-16 py-7 sm:py-10 md:py-12 px-2 sm:px-6 -mx-2 sm:-mx-6 rounded-2xl transition-all duration-300 cursor-default hover:bg-gradient-to-r hover:from-[#B600A8]/[0.05] hover:via-[#7621B0]/[0.03] hover:to-transparent"
                 style={{
                   borderTop:
                     i === 0 ? '1px solid rgba(12, 12, 12, 0.15)' : undefined,
