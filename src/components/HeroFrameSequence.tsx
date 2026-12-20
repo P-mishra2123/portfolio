@@ -20,7 +20,7 @@ export const HeroFrameSequence: React.FC<HeroFrameSequenceProps> = ({
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
-    const ctx = canvas.getContext('2d', { alpha: false });
+    const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     let cancelled = false;
@@ -30,7 +30,7 @@ export const HeroFrameSequence: React.FC<HeroFrameSequenceProps> = ({
     let width = 0;
     let height = 0;
     let drawRect = { dx: 0, dy: 0, dw: 0, dh: 0 };
-    const vignetteCanvas = document.createElement('canvas');
+    const maskCanvas = document.createElement('canvas');
 
     let targetFrame = progress.get() * (FRAME_COUNT - 1);
     let smoothFrame = targetFrame;
@@ -41,11 +41,19 @@ export const HeroFrameSequence: React.FC<HeroFrameSequenceProps> = ({
       targetFrame = clamped * (FRAME_COUNT - 1);
     });
 
-    const buildLayoutAndVignette = () => {
+    const buildLayoutAndMask = (force = false) => {
       const rect = container.getBoundingClientRect();
+      const nextW = Math.max(1, Math.floor(rect.width));
+      const nextH = Math.max(1, Math.floor(rect.height));
+
+      // Ignore mobile URL-bar height-only resizes while scrolling
+      if (!force && width > 0 && Math.abs(nextW - width) < 2 && Math.abs(nextH - height) < 130) {
+        return;
+      }
+
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = Math.max(1, Math.floor(rect.width));
-      height = Math.max(1, Math.floor(rect.height));
+      width = nextW;
+      height = nextH;
 
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
@@ -55,57 +63,66 @@ export const HeroFrameSequence: React.FC<HeroFrameSequenceProps> = ({
 
       const aspect = 640 / 830;
       const isMobile = width < 640;
-      let dh = isMobile ? Math.min(height * 0.44, 420) : Math.min(height * 0.66, 610);
+      let dh = isMobile ? Math.min(height * 0.52, 460) : Math.min(height * 0.62, 620);
       let dw = dh * aspect;
-      if (dw > width * 0.88) {
-        dw = width * 0.88;
+      if (dw > width * 0.92) {
+        dw = width * 0.92;
         dh = dw / aspect;
       }
       const dx = (width - dw) / 2;
-      // On mobile, lift slightly so portrait sits cleanly above the capsule & bottom bar
-      const dy = isMobile
-        ? (height - dh) * 0.36
-        : (height - dh) / 2 + height * 0.035;
+      const topClearance = isMobile ? height * 0.23 : height * 0.25;
+      const dy = Math.max(topClearance, (height - dh) / 2 + height * 0.055);
       drawRect = { dx, dy, dw, dh };
 
-      // Smooth blended edge feathering into #0C0C0C on all four sides
-      vignetteCanvas.width = Math.floor(width * dpr);
-      vignetteCanvas.height = Math.floor(height * dpr);
-      const vctx = vignetteCanvas.getContext('2d');
-      if (vctx) {
-        vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        vctx.clearRect(0, 0, width, height);
+      // Build transparent alpha mask so portrait edges dissolve into transparent
+      // revealing the heading behind your sides while keeping face & suit solid.
+      maskCanvas.width = Math.floor(width * dpr);
+      maskCanvas.height = Math.floor(height * dpr);
+      const mctx = maskCanvas.getContext('2d');
+      if (mctx) {
+        mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        mctx.clearRect(0, 0, width, height);
 
-        const fadeX = Math.min(dw * 0.26, 120);
-        const leftGrad = vctx.createLinearGradient(dx, 0, dx + fadeX, 0);
-        leftGrad.addColorStop(0, '#0C0C0C');
-        leftGrad.addColorStop(0.5, 'rgba(12, 12, 12, 0.45)');
-        leftGrad.addColorStop(1, 'rgba(12, 12, 12, 0)');
-        vctx.fillStyle = leftGrad;
-        vctx.fillRect(0, 0, dx + fadeX + 2, height);
+        mctx.fillStyle = '#000000';
+        mctx.fillRect(dx, dy, dw, dh);
 
-        const rightGrad = vctx.createLinearGradient(dx + dw - fadeX, 0, dx + dw, 0);
-        rightGrad.addColorStop(0, 'rgba(12, 12, 12, 0)');
-        rightGrad.addColorStop(0.5, 'rgba(12, 12, 12, 0.45)');
-        rightGrad.addColorStop(1, '#0C0C0C');
-        vctx.fillStyle = rightGrad;
-        vctx.fillRect(dx + dw - fadeX - 2, 0, width - (dx + dw - fadeX) + 2, height);
+        mctx.globalCompositeOperation = 'destination-out';
 
-        const topFade = dh * 0.16;
-        const topGrad = vctx.createLinearGradient(0, dy, 0, dy + topFade);
-        topGrad.addColorStop(0, '#0C0C0C');
-        topGrad.addColorStop(0.5, 'rgba(12, 12, 12, 0.42)');
-        topGrad.addColorStop(1, 'rgba(12, 12, 12, 0)');
-        vctx.fillStyle = topGrad;
-        vctx.fillRect(0, 0, width, dy + topFade + 2);
+        // Stronger side feathering so the wide "Hi, i'm prajwal" letters stay legible on both flanks
+        const fadeX = Math.min(dw * 0.34, 155);
+        const leftGrad = mctx.createLinearGradient(dx, 0, dx + fadeX, 0);
+        leftGrad.addColorStop(0, 'rgba(0,0,0,1)');
+        leftGrad.addColorStop(0.55, 'rgba(0,0,0,0.55)');
+        leftGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        mctx.fillStyle = leftGrad;
+        mctx.fillRect(dx - 2, dy - 2, fadeX + 4, dh + 4);
 
+        const rightGrad = mctx.createLinearGradient(dx + dw - fadeX, 0, dx + dw, 0);
+        rightGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        rightGrad.addColorStop(0.45, 'rgba(0,0,0,0.55)');
+        rightGrad.addColorStop(1, 'rgba(0,0,0,1)');
+        mctx.fillStyle = rightGrad;
+        mctx.fillRect(dx + dw - fadeX - 2, dy - 2, fadeX + 4, dh + 4);
+
+        // Gentle top fade above crown of hair so heading isn't blocked by empty top studio wall
+        const topFade = dh * 0.14;
+        const topGrad = mctx.createLinearGradient(0, dy, 0, dy + topFade);
+        topGrad.addColorStop(0, 'rgba(0,0,0,1)');
+        topGrad.addColorStop(0.55, 'rgba(0,0,0,0.55)');
+        topGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        mctx.fillStyle = topGrad;
+        mctx.fillRect(dx - 2, dy - 2, dw + 4, topFade + 4);
+
+        // Smooth bottom fade into #0C0C0C above bottom dock
         const botStart = dy + dh * 0.72;
-        const botGrad = vctx.createLinearGradient(0, botStart, 0, dy + dh);
-        botGrad.addColorStop(0, 'rgba(12, 12, 12, 0)');
-        botGrad.addColorStop(0.5, 'rgba(12, 12, 12, 0.5)');
-        botGrad.addColorStop(1, '#0C0C0C');
-        vctx.fillStyle = botGrad;
-        vctx.fillRect(0, botStart, width, height - botStart + 2);
+        const botGrad = mctx.createLinearGradient(0, botStart, 0, dy + dh);
+        botGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        botGrad.addColorStop(0.5, 'rgba(0,0,0,0.55)');
+        botGrad.addColorStop(1, 'rgba(0,0,0,1)');
+        mctx.fillStyle = botGrad;
+        mctx.fillRect(dx - 2, botStart, dw + 4, dy + dh - botStart + 4);
+
+        mctx.globalCompositeOperation = 'source-over';
       }
 
       lastDrawnFloat = -1;
@@ -122,9 +139,9 @@ export const HeroFrameSequence: React.FC<HeroFrameSequenceProps> = ({
 
       const { dx, dy, dw, dh } = drawRect;
 
+      ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
-      ctx.fillStyle = '#0C0C0C';
-      ctx.fillRect(0, 0, width, height);
+      ctx.clearRect(0, 0, width, height);
 
       if (imgA) {
         ctx.globalAlpha = 1;
@@ -136,7 +153,10 @@ export const HeroFrameSequence: React.FC<HeroFrameSequenceProps> = ({
       }
 
       ctx.globalAlpha = 1;
-      ctx.drawImage(vignetteCanvas, 0, 0, width, height);
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.drawImage(maskCanvas, 0, 0, width, height);
+      ctx.globalCompositeOperation = 'source-over';
+
       lastDrawnFloat = f;
     };
 
@@ -173,7 +193,9 @@ export const HeroFrameSequence: React.FC<HeroFrameSequenceProps> = ({
       rafId = window.requestAnimationFrame(tick);
     };
 
-    buildLayoutAndVignette();
+    const handleResize = () => buildLayoutAndMask(false);
+
+    buildLayoutAndMask(true);
 
     loadFrame(0).then(() => {
       for (let i = 1; i < FRAME_COUNT; i += 1) {
@@ -181,14 +203,14 @@ export const HeroFrameSequence: React.FC<HeroFrameSequenceProps> = ({
       }
     });
 
-    window.addEventListener('resize', buildLayoutAndVignette, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
     rafId = window.requestAnimationFrame(tick);
 
     return () => {
       cancelled = true;
       unsubscribe();
       if (rafId !== null) window.cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', buildLayoutAndVignette);
+      window.removeEventListener('resize', handleResize);
     };
   }, [progress]);
 
@@ -196,16 +218,8 @@ export const HeroFrameSequence: React.FC<HeroFrameSequenceProps> = ({
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden bg-[#0C0C0C]"
+      className="absolute inset-0 z-30 pointer-events-none select-none overflow-hidden bg-transparent"
     >
-      {/* Subtle backlight glow framing the compact sharp center visual */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 32% 30% at 50% 53%, rgba(187, 204, 215, 0.14) 0%, rgba(118, 33, 176, 0.1) 46%, transparent 78%)',
-        }}
-      />
       <canvas
         ref={canvasRef}
         className="relative z-10 block w-full h-full opacity-100"

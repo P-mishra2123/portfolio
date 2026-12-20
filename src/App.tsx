@@ -6,7 +6,7 @@ import { ServicesSection } from './components/ServicesSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { ContactModal } from './components/ContactModal';
 
-const CONTACT_POPUP_INTERVAL_MS = 2 * 60 * 1000; // 2 minutes
+const CONTACT_POPUP_INTERVAL_MS = 3 * 60 * 1000; // 3 minutes
 
 export const App: React.FC = () => {
   const [isContactOpen, setIsContactOpen] = useState(false);

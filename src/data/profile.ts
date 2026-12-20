@@ -15,6 +15,9 @@ export const PROFILE = {
   githubDisplay: 'github.com/P-mishra2123',
   apiRepo: 'https://github.com/P-mishra2123/api-automation-framework',
   apiRepoDisplay: 'github.com/P-mishra2123/api-automation-framework',
+  /** Paste your deployed Google Apps Script Web App URL here to log visitor inquiries into Google Sheets */
+  contactSheetUrl:
+    'https://script.google.com/macros/s/AKfycbyJm0f8LzHyL-OIpe_uiL2fCVtNu3oDE7JpI9zxBRh9QWnSviETGrnmr2ycWs18tVUt/exec' as string,
   /** Drop your portrait photo into /public/images/ and set this path, e.g. '/images/prajwal-portrait.png' */
   portraitUrl: `${import.meta.env.BASE_URL}images/prajwal-portrait.jpg` as string | null,
 };

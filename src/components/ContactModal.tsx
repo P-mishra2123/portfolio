@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight,
@@ -6,10 +6,12 @@ import {
   Copy,
   Github,
   Linkedin,
+  Loader2,
   Mail,
   MapPin,
   Phone,
   Send,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { PROFILE } from '../data/profile';
@@ -20,9 +22,28 @@ interface ContactModalProps {
   onClose: () => void;
 }
 
+const EMAIL_DOMAINS = ['gmail.com', 'outlook.com', 'yahoo.com', 'icloud.com'];
+
+const MESSAGE_SUGGESTIONS = [
+  {
+    label: 'Hiring · SDET / QA',
+    text: 'Hi Prajwal, we have an SDET / QA Automation opportunity that matches your background. Would love to connect!',
+  },
+  {
+    label: 'Automation Project',
+    text: 'Hi Prajwal, I would like to discuss a test automation / framework project with you.',
+  },
+  {
+    label: 'Quick Coffee Chat',
+    text: 'Hi Prajwal, came across your portfolio and would love to connect for a quick chat!',
+  },
+];
+
 export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) => {
   const [copiedField, setCopiedField] = useState<'email' | 'phone' | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submittedMode, setSubmittedMode] = useState<'sheet' | 'mailto'>('mailto');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -37,6 +58,22 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
+  const emailSuggestions = useMemo(() => {
+    const trimmed = email.trim();
+    if (!trimmed) return [];
+    const atIndex = trimmed.indexOf('@');
+    if (atIndex === -1) {
+      // Suggest full addresses as soon as user starts typing local part
+      return EMAIL_DOMAINS.map((d) => `${trimmed}@${d}`);
+    }
+    const local = trimmed.slice(0, atIndex);
+    const domainPart = trimmed.slice(atIndex + 1).toLowerCase();
+    if (!local) return [];
+    return EMAIL_DOMAINS.filter(
+      (d) => d.startsWith(domainPart) && d !== domainPart
+    ).map((d) => `${local}@${d}`);
+  }, [email]);
+
   const handleCopy = async (value: string, field: 'email' | 'phone') => {
     try {
       await navigator.clipboard.writeText(value);
@@ -47,13 +84,49 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
+    if (submitting) return;
+
+    const payload = {
+      name: name.trim(),
+      email: email.trim(),
+      message: message.trim(),
+      timestamp: new Date().toISOString(),
+      source: window.location.href,
+    };
+
+    if (PROFILE.contactSheetUrl) {
+      setSubmitting(true);
+      try {
+        await fetch(PROFILE.contactSheetUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+        });
+        setSubmittedMode('sheet');
+        setSubmitted(true);
+        setTimeout(() => {
+          setSubmitted(false);
+          setName('');
+          setEmail('');
+          setMessage('');
+          onClose();
+        }, 1800);
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
+    // Fallback when Google Sheet Web App URL is not yet configured
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${payload.name}`);
     const body = encodeURIComponent(
-      `Hi Prajwal,\n\n${message}\n\nBest regards,\n${name}\n${email}`
+      `Hi Prajwal,\n\n${payload.message}\n\nBest regards,\n${payload.name}\n${payload.email}`
     );
     window.open(`mailto:${PROFILE.email}?subject=${subject}&body=${body}`, '_blank');
+    setSubmittedMode('mailto');
     setSubmitted(true);
     setTimeout(() => {
       setSubmitted(false);
@@ -100,8 +173,121 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
               {PROFILE.location} · Open to SDET &amp; QA Automation roles
             </p>
 
-            {/* Direct contact info */}
-            <div className="flex flex-col gap-2.5 mb-5">
+            {/* Input fields & Send Inquiry ABOVE */}
+            {submitted ? (
+              <div className="flex flex-col items-center justify-center py-6 text-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#D7E2EA] text-[#D7E2EA]">
+                  <Check className="h-6 w-6" />
+                </div>
+                <p className="text-lg font-medium uppercase tracking-wide">
+                  {submittedMode === 'sheet' ? 'Details saved!' : 'Draft opened!'}
+                </p>
+                <p className="text-sm text-[#D7E2EA]/60 font-light">
+                  {submittedMode === 'sheet'
+                    ? 'Thanks! Prajwal has received your inquiry.'
+                    : `Your email client is pre-filled for ${PROFILE.email}.`}
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+                <input
+                  type="text"
+                  name="name"
+                  autoComplete="name"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Your name"
+                  className="w-full rounded-2xl border border-[#D7E2EA]/25 bg-transparent px-4 py-3 text-sm sm:text-base text-[#D7E2EA] placeholder:text-[#D7E2EA]/40 focus:border-[#D7E2EA] focus:outline-none transition-colors"
+                />
+
+                <div className="flex flex-col gap-1.5">
+                  <input
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Your email"
+                    className="w-full rounded-2xl border border-[#D7E2EA]/25 bg-transparent px-4 py-3 text-sm sm:text-base text-[#D7E2EA] placeholder:text-[#D7E2EA]/40 focus:border-[#D7E2EA] focus:outline-none transition-colors"
+                  />
+                  {emailSuggestions.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 px-1">
+                      {emailSuggestions.map((suggestion) => (
+                        <button
+                          key={suggestion}
+                          type="button"
+                          onClick={() => setEmail(suggestion)}
+                          className="rounded-full border border-[#B600A8]/45 bg-[#B600A8]/10 px-2.5 py-0.5 text-[11px] text-[#E8C5E5] hover:bg-[#B600A8]/25 transition-colors cursor-pointer"
+                        >
+                          {suggestion}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Quick message templates */}
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center gap-1.5 px-1 text-[10px] uppercase tracking-widest text-[#D7E2EA]/50">
+                    <Sparkles className="h-3 w-3 text-[#B600A8]" />
+                    <span>Quick fill</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {MESSAGE_SUGGESTIONS.map((item) => (
+                      <button
+                        key={item.label}
+                        type="button"
+                        onClick={() => setMessage(item.text)}
+                        className="rounded-full border border-[#D7E2EA]/20 bg-white/[0.04] px-2.5 py-1 text-[11px] text-[#D7E2EA]/80 hover:border-[#B600A8]/60 hover:bg-[#B600A8]/15 hover:text-white transition-colors cursor-pointer"
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <textarea
+                  name="message"
+                  required
+                  rows={3}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Role, team, or automation challenge..."
+                  className="w-full rounded-2xl border border-[#D7E2EA]/25 bg-transparent px-4 py-3 text-sm sm:text-base text-[#D7E2EA] placeholder:text-[#D7E2EA]/40 focus:border-[#D7E2EA] focus:outline-none transition-colors resize-none"
+                />
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex items-center justify-center gap-2 rounded-full text-white font-medium uppercase tracking-widest px-8 py-3.5 text-sm transition-transform duration-300 hover:scale-[1.02] active:scale-[0.98] mt-1 disabled:opacity-70"
+                  style={{
+                    background:
+                      'linear-gradient(123deg, #18011F 7%, #B600A8 37%, #7621B0 72%, #BE4C00 100%)',
+                    boxShadow:
+                      '0px 4px 4px rgba(181, 1, 167, 0.25), 4px 4px 12px #7721B1 inset',
+                    outline: '2px solid #FFFFFF',
+                    outlineOffset: '-3px',
+                  }}
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4" />
+                      Send Inquiry
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
+
+            {/* Prajwal's direct contact details BELOW */}
+            <div className="mt-6 pt-5 border-t border-[#D7E2EA]/15 flex flex-col gap-2.5">
               <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#D7E2EA]/20 bg-white/[0.03] px-4 py-2.5">
                 <a
                   href={PROFILE.emailHref}
@@ -181,62 +367,6 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
                 </a>
               </div>
             </div>
-
-            {submitted ? (
-              <div className="flex flex-col items-center justify-center py-6 text-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#D7E2EA] text-[#D7E2EA]">
-                  <Check className="h-6 w-6" />
-                </div>
-                <p className="text-lg font-medium uppercase tracking-wide">
-                  Draft opened!
-                </p>
-                <p className="text-sm text-[#D7E2EA]/60 font-light">
-                  Your email client is pre-filled for {PROFILE.email}.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-                <input
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Your name"
-                  className="w-full rounded-2xl border border-[#D7E2EA]/25 bg-transparent px-4 py-3 text-sm sm:text-base text-[#D7E2EA] placeholder:text-[#D7E2EA]/40 focus:border-[#D7E2EA] focus:outline-none transition-colors"
-                />
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Your email"
-                  className="w-full rounded-2xl border border-[#D7E2EA]/25 bg-transparent px-4 py-3 text-sm sm:text-base text-[#D7E2EA] placeholder:text-[#D7E2EA]/40 focus:border-[#D7E2EA] focus:outline-none transition-colors"
-                />
-                <textarea
-                  required
-                  rows={3}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Role, team, or automation challenge..."
-                  className="w-full rounded-2xl border border-[#D7E2EA]/25 bg-transparent px-4 py-3 text-sm sm:text-base text-[#D7E2EA] placeholder:text-[#D7E2EA]/40 focus:border-[#D7E2EA] focus:outline-none transition-colors resize-none"
-                />
-                <button
-                  type="submit"
-                  className="inline-flex items-center justify-center gap-2 rounded-full text-white font-medium uppercase tracking-widest px-8 py-3.5 text-sm transition-transform duration-300 hover:scale-[1.02] active:scale-[0.98] mt-1"
-                  style={{
-                    background:
-                      'linear-gradient(123deg, #18011F 7%, #B600A8 37%, #7621B0 72%, #BE4C00 100%)',
-                    boxShadow:
-                      '0px 4px 4px rgba(181, 1, 167, 0.25), 4px 4px 12px #7721B1 inset',
-                    outline: '2px solid #FFFFFF',
-                    outlineOffset: '-3px',
-                  }}
-                >
-                  <Send className="h-4 w-4" />
-                  Send Inquiry
-                </button>
-              </form>
-            )}
           </motion.div>
 
           <motion.button
